@@ -59,6 +59,11 @@ const BookNodeEditor = React.forwardRef<
   const [isSessionFilesAllowed, setisSessionFilesAllowed] = useState<boolean>(
     props.bookNode.isSessionFilesAllowed || false
   );
+  // text, so the field can be empty (no maximum) or temporarily invalid while typing
+  const [marksMaxInput, setMarksMaxInput] = useState<string>(
+    props.bookNode.marksMax?.toString() ?? ""
+  );
+  const marksMaxValid = /^\d*$/.test(marksMaxInput.trim());
   const [additionalFiles, setAdditionalFiles] = useState<AdditionalFile[]>([]);
 
   // visual state
@@ -72,6 +77,7 @@ const BookNodeEditor = React.forwardRef<
     setIsExample(props.bookNode.isExample || false);
     setIsAssessment(props.bookNode.isAssessment || false);
     setisSessionFilesAllowed(props.bookNode.isSessionFilesAllowed || false);
+    setMarksMaxInput(props.bookNode.marksMax?.toString() ?? "");
     setAdditionalFiles(props.bookNode.additionalFiles || []);
   }, [props.bookNode]);
 
@@ -90,6 +96,12 @@ const BookNodeEditor = React.forwardRef<
       // Managed via book tree context menu (supports inheritance / false override)
       isAiHelpAllowed: props.bookNode.isAiHelpAllowed,
       isSessionFilesAllowed,
+      // empty: no maximum; invalid: keep the saved value rather than silently dropping it
+      marksMax: !marksMaxValid
+        ? props.bookNode.marksMax
+        : marksMaxInput.trim() === ""
+        ? undefined
+        : parseInt(marksMaxInput, 10),
       additionalFiles,
       tests: testEditor.current
         ? testEditor.current.getValue()
@@ -187,6 +199,22 @@ const BookNodeEditor = React.forwardRef<
                     />
                   }
                   label="Allow session files"
+                />
+              </Tooltip>
+              <Tooltip title={'Maximum marks (optional): shown as "/ max" when teachers mark this challenge and when students see their marks. Leave empty for no maximum.'}>
+                <TextField
+                  variant="standard"
+                  size="small"
+                  placeholder="Max marks"
+                  value={marksMaxInput}
+                  error={!marksMaxValid}
+                  helperText={!marksMaxValid ? "Whole number, 0 or more" : undefined}
+                  onChange={(e) => {
+                    setMarksMaxInput(e.target.value);
+                    props.onChange?.();
+                  }}
+                  inputProps={{ inputMode: "numeric", "aria-label": "Max marks" }}
+                  sx={{ width: 90 }}
                 />
               </Tooltip>
             </Stack>

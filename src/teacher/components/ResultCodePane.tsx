@@ -25,6 +25,8 @@ import { OutletContextType } from "../../auth/AdminWrapper";
 import { useOutletContext } from "react-router-dom";
 import SessionContext from "../../auth/contexts/SessionContext";
 import NotificationsContext from "../../components/NotificationsContext";
+import useServerVersionAtLeast from "../../auth/useServerVersionAtLeast";
+import MarkingPanel from "./MarkingPanel";
 
 // register languages which are needed for syntax highlighting
 import py from "react-syntax-highlighter/dist/esm/languages/prism/python";
@@ -129,6 +131,8 @@ const ResultCard = (props: ResultCardProps) => {
   const oc: OutletContextType = useOutletContext();
   const sessionContext = useContext(SessionContext);
   const notificationContext = useContext(NotificationsContext);
+  // v1.0+ servers get marks + history (MarkingPanel); older ones keep the plain comment box below
+  const isV1 = useServerVersionAtLeast(1.0);
 
   const [comment, setComment] = useState(result.comment);
 
@@ -245,7 +249,14 @@ const ResultCard = (props: ResultCardProps) => {
           style={themeContext.theme === "vs-dark" ? vscDarkPlus : vs}
         />
       ) : undefined}
-      {commentVisible ? (
+      {isV1 ? (
+        <MarkingPanel
+          result={result}
+          book={props.book}
+          shownCode={code}
+          shownDate={date}
+        />
+      ) : commentVisible ? (
         <CommentBox
           savedComment={comment || ""}
           onSaveComment={onSaveComment}

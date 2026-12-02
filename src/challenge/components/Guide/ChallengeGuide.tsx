@@ -8,18 +8,24 @@ import ChallengeContext from "../../ChallengeContext";
 import Guide from "../../../components/Guide";
 import {
   Box,
+  Chip,
   Fade,
   Paper,
   Skeleton,
+  Stack,
   TextField,
   Typography,
 } from "@mui/material";
+import { ChallengeFeedback } from "../../../models/Tests";
+import { formatMarkedBy, formatMarks } from "../../../utils/marking";
 
 type ChallengeGuideProps = {
   initialMd: string;
   challengeId?: string;
   turtleExampleImage?: string;
-  comment?: string;
+  feedback?: ChallengeFeedback;
+  /** the challenge's maximum marks, if the book sets one */
+  marksMax?: number;
 
   isEditing?: boolean;
   isLoading?: boolean;
@@ -42,6 +48,11 @@ const ChallengeGuide = React.forwardRef<ChallengeGuideRef, ChallengeGuideProps>(
     useImperativeHandle(ref, () => ({
       getValue: () => md,
     }));
+
+    const markedBy = formatMarkedBy(
+      props.feedback?.markedBy,
+      props.feedback?.markedDate,
+    );
 
     if (challengeContext?.isEditing && props.isEditing) {
       return (
@@ -86,7 +97,7 @@ const ChallengeGuide = React.forwardRef<ChallengeGuideRef, ChallengeGuideProps>(
           md={md}
           turtleExampleImage={props.turtleExampleImage}
         />
-        {props.comment ? (
+        {props.feedback ? (
           <Paper
             sx={{
               marginBottom: 10,
@@ -96,15 +107,38 @@ const ChallengeGuide = React.forwardRef<ChallengeGuideRef, ChallengeGuideProps>(
             }}
             elevation={8}
           >
-            <h3 style={{ marginTop: 0 }}>Feedback</h3>
-            <p>
-              {props.comment.split("\n").map((line, idx) => (
-                <span key={idx}>
-                  {line}
-                  <br />
-                </span>
-              ))}
-            </p>
+            {/* marks / marked-by / marked-date only come from server v1.0+; older servers render as before */}
+            {props.feedback.marks !== undefined ? (
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{ alignItems: "baseline", justifyContent: "space-between" }}
+              >
+                <h3 style={{ marginTop: 0 }}>Feedback</h3>
+                <Chip
+                  size="small"
+                  color="primary"
+                  label={formatMarks(props.feedback.marks, props.marksMax)}
+                />
+              </Stack>
+            ) : (
+              <h3 style={{ marginTop: 0 }}>Feedback</h3>
+            )}
+            {props.feedback.comment ? (
+              <p>
+                {props.feedback.comment.split("\n").map((line, idx) => (
+                  <span key={idx}>
+                    {line}
+                    <br />
+                  </span>
+                ))}
+              </p>
+            ) : null}
+            {markedBy ? (
+              <Typography variant="caption" color="text.secondary">
+                {markedBy}
+              </Typography>
+            ) : null}
           </Paper>
         ) : null}
       </>

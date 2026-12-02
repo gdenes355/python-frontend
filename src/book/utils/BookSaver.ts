@@ -92,6 +92,10 @@ const saveNode = (
       ? true
       : undefined;
   }
+  if (newBookNode.marksMax !== bookNode.marksMax) {
+    changed = true;
+    bookNode.marksMax = newBookNode.marksMax;
+  }
   if (newBookNode.sol?.file !== bookNode.sol?.file) {
     changed = true;
     bookNode.sol = newBookNode.sol;

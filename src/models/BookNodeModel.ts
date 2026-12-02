@@ -22,6 +22,8 @@ type BookNodeModel = {
   typ?: "py" | "parsons" | "canvas";
   sol?: Solution;
   isSessionFilesAllowed?: boolean;
+  /** optional maximum marks (non-negative integer), shown alongside awarded marks */
+  marksMax?: number;
 
   // cached
   // what is the main URL of this book (md, py and bookLinks are relative to this)

@@ -24,6 +24,12 @@ export const VsThemeContextProvider = ({
     }
   }, []);
 
+  // expose the theme to plain CSS (e.g. [data-theme="vs-dark"] selectors), so styles used by
+  // many elements, like the results table cells, can switch theme without any React work
+  useEffect(() => {
+    document.documentElement.dataset.theme = vsTheme;
+  }, [vsTheme]);
+
   const handleThemeChange = (theme: string) => {
     setVsTheme(theme);
     localStorage.setItem("theme", theme);

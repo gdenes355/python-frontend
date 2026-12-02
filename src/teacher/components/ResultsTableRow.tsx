@@ -58,6 +58,7 @@ const resultFromId = (
       id,
       student: student,
       title: challengeInfo?.map.get(id)?.name,
+      marksMax: challengeInfo?.map.get(id)?.marksMax,
       name,
     };
   } else {
@@ -65,6 +66,7 @@ const resultFromId = (
     resc.student = student;
     resc.id = id;
     resc.title = challengeInfo?.map.get(id)?.name;
+    resc.marksMax = challengeInfo?.map.get(id)?.marksMax;
     resc.name = name;
     return resc;
   }

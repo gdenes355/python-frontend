@@ -86,16 +86,28 @@ type TestResult = {
 
 type TestResults = Array<TestResult>;
 
+/** Teacher feedback on a challenge, from the student's results */
+type ChallengeFeedback = {
+  comment: string;
+  /** server v1.0+ */
+  marks?: number;
+  /** server v1.0+ */
+  markedBy?: string;
+  /** server v1.0+ */
+  markedDate?: string;
+};
+
 type AllTestResults = {
   passed: Set<string>;
   failed: Set<string>;
-  comments: Map<string, string>;
+  /** challenge id -> teacher feedback */
+  feedback: Map<string, ChallengeFeedback>;
 };
 
 const emptyTestResults = (): AllTestResults => ({
   passed: new Set(),
   failed: new Set(),
-  comments: new Map(),
+  feedback: new Map(),
 });
 
 export {
@@ -104,6 +116,7 @@ export {
   TestResult,
   TestResults,
   AllTestResults,
+  ChallengeFeedback,
   AdvancedOutRequirement,
   AdvancedOutRequirementType,
   AdvancedOutRequirementIgnore,

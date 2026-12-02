@@ -1,7 +1,11 @@
 import { useContext, useEffect, useState } from "react";
 import SessionContext from "../../auth/contexts/SessionContext";
 import BookNodeModel from "../../models/BookNodeModel";
-import { AllTestResults, emptyTestResults } from "../../models/Tests";
+import {
+  AllTestResults,
+  ChallengeFeedback,
+  emptyTestResults,
+} from "../../models/Tests";
 import throttle from "lodash/throttle";
 import {
   ChallengeResultComplexModel,
@@ -22,7 +26,7 @@ const loadTestStateLocal: (node: BookNodeModel) => AllTestResults = (node) => {
   return {
     passed: new Set(cachedPass),
     failed: new Set(cachedFail),
-    comments: new Map(),
+    feedback: new Map(),
   };
 };
 
@@ -219,7 +223,7 @@ const useProgressStorage: (bookPath: string) => ProgressStorage = (
         (x) => !allTestResults.passed.has(x),
       ),
     );
-    setAllTestResults({ passed, failed, comments: newResults.comments });
+    setAllTestResults({ passed, failed, feedback: newResults.feedback });
   };
 
   const mergeResults = (
@@ -228,12 +232,12 @@ const useProgressStorage: (bookPath: string) => ProgressStorage = (
     currentRes: AllTestResults,
     newPasses: Set<string>,
     newCode: Map<string, string>,
-    comments: Map<string, string>,
+    feedback: Map<string, ChallengeFeedback>,
   ) => {
     currentRes = {
       passed: new Set(currentRes.passed),
       failed: new Set(currentRes.failed),
-      comments: new Map(),
+      feedback: new Map(),
     }; // make a copy
     // let's be optimistic and take all new passes
     if (!node?.id || !newResults) return;
@@ -245,8 +249,14 @@ const useProgressStorage: (bookPath: string) => ProgressStorage = (
         newCode.set(node.id, res["correct-code"]);
       }
     }
-    if (res && res.comment) {
-      comments.set(node.id, res.comment);
+    // "marked-date" is only set by server v1.0+, which can also mark without a comment
+    if (res && (res.comment || res["marked-date"])) {
+      feedback.set(node.id, {
+        comment: res.comment || "",
+        marks: typeof res.marks === "number" ? res.marks : undefined,
+        markedBy: res["marked-by"],
+        markedDate: res["marked-date"],
+      });
     }
     if (node.children) {
       for (let child of node.children) {
@@ -256,7 +266,7 @@ const useProgressStorage: (bookPath: string) => ProgressStorage = (
           currentRes,
           newPasses,
           newCode,
-          comments,
+          feedback,
         );
       }
     }
@@ -269,12 +279,12 @@ const useProgressStorage: (bookPath: string) => ProgressStorage = (
   ) => {
     let newPasses = new Set<string>();
     let newCode = new Map<string, string>();
-    let comments = new Map<string, string>();
-    mergeResults(root, data, currentRes, newPasses, newCode, comments);
+    let feedback = new Map<string, ChallengeFeedback>();
+    mergeResults(root, data, currentRes, newPasses, newCode, feedback);
     for (let [id, code] of newCode) {
       localStorage.setItem("code-" + encodeURIComponent(bookPath + id), code);
     }
-    for (let [id, comment] of comments) {
+    for (let [id, { comment }] of feedback) {
       localStorage.setItem(
         "comment-" + encodeURIComponent(bookPath + id),
         comment,
@@ -283,7 +293,7 @@ const useProgressStorage: (bookPath: string) => ProgressStorage = (
     updateResults(currentRes, {
       passed: newPasses,
       failed: new Set(),
-      comments,
+      feedback,
     });
   };
 

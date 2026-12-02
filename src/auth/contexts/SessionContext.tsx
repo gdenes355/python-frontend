@@ -1,5 +1,6 @@
 import { createContext } from "react";
 import type { LoginInfo } from "../models/LoginInfo";
+import { DEFAULT_SERVER_VERSION } from "./ServerVersionContext";
 
 type WsResponse = (msg: string) => void;
 
@@ -22,6 +23,8 @@ type SessionContextType = {
   registerAdditionalWsHandler?: (handler: (msg: any) => void) => void;
   unregisterAdditionalWsHandler?: () => void;
   serverUrl: string;
+  /** Server version from the JWT (DEFAULT_SERVER_VERSION if absent). For gating UI prefer withVersionCheck. */
+  serverVersion: number;
 };
 
 const defaultSessionContext: SessionContextType = {
@@ -39,6 +42,7 @@ const defaultSessionContext: SessionContextType = {
   canUseAi: false,
   wsOpen: false,
   serverUrl: "",
+  serverVersion: DEFAULT_SERVER_VERSION,
 };
 
 const SessionContext = createContext(defaultSessionContext);

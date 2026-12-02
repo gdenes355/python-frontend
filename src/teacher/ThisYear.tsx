@@ -6,10 +6,12 @@ import {
   CircularProgress,
   Grid2,
   IconButton,
+  Link,
   Stack,
   TextField,
   Tooltip,
 } from "@mui/material";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { saveAs } from "file-saver";
 import { Container } from "@mui/system";
 import { Allotment, AllotmentHandle } from "allotment";
@@ -525,23 +527,39 @@ const ThisYear = () => {
             <Alert severity="error">{error}</Alert>
           ) : (
             <>
-              <h2>{book?.name}&nbsp;</h2>
-              {activeBookTitle ? (
-                <Stack
-                  direction="row"
-                  spacing={2}
-                  alignItems="center"
-                  justifyContent="space-between"
-                >
-                  <a
-                    href={`${window.location.origin}?bk=${activeBookTitle}`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {window.location.origin}?bk={activeBookTitle}
-                  </a>
-
-                  <div>
+              {/* title and result controls on one line */}
+              <Stack
+                direction="row"
+                spacing={2}
+                alignItems="center"
+                justifyContent="space-between"
+                sx={{ marginTop: 2 }}
+              >
+                <h2>
+                  {book?.name && activeBookTitle ? (
+                    // the title is the link to the book (themed, so it reads in dark mode too)
+                    <Tooltip title={`Open ${activeBookTitle} in a new tab`}>
+                      <Link
+                        href={`${window.location.origin}?bk=${activeBookTitle}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        color="inherit"
+                        underline="hover"
+                        sx={{ display: "inline-flex", alignItems: "center" }}
+                      >
+                        {book.name}
+                        <OpenInNewIcon
+                          sx={{ fontSize: "0.6em", marginLeft: 1, opacity: 0.7 }}
+                        />
+                      </Link>
+                    </Tooltip>
+                  ) : (
+                    book?.name
+                  )}
+                  &nbsp;
+                </h2>
+                {activeBookTitle ? (
+                  <div style={{ flexShrink: 0 }}>
                     <Tooltip
                       title={
                         highlightAttemptedToday
@@ -577,8 +595,8 @@ const ThisYear = () => {
                       </IconButton>
                     </Tooltip>
                   </div>
-                </Stack>
-              ) : undefined}
+                ) : undefined}
+              </Stack>
               <ResultsTable
                 ref={resultsTableRef}
                 book={book}

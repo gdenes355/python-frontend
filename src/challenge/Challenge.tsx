@@ -6,7 +6,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { TestResults } from "../models/Tests";
+import { ChallengeFeedback, TestResults } from "../models/Tests";
 import ChallengeTypes from "../models/ChallengeTypes";
 import IBookFetcher from "../book/utils/IBookFetcher";
 import { ProgressStorage } from "../book/utils/ProgressStorage";
@@ -96,7 +96,9 @@ const Challenge = (props: ChallengeProps) => {
 
   const [editorFullScreen, setEditorFullScreen] = useState<boolean>(false);
   const [testResults, setTestResults] = useState<TestResults>([]);
-  const [comment, setComment] = useState<string | undefined>(undefined);
+  const [feedback, setFeedback] = useState<ChallengeFeedback | undefined>(
+    undefined
+  );
   const [typ, setTyp] = useState<ChallengeTypes>(ChallengeTypes.py);
   const [usesFixedInput, setUsesFixedInput] = useState<boolean>(false);
 
@@ -280,10 +282,10 @@ const Challenge = (props: ChallengeProps) => {
       : undefined;
     setTestResults(testRes === undefined ? [] : [{ outcome: testRes }]);
     currentTestResultNodeIddRef.current = props.bookNode.id;
-    let comment = props.bookNode
-      ? props.progressStorage.allTestResults.comments.get(props.bookNode.id)
+    let feedback = props.bookNode
+      ? props.progressStorage.allTestResults.feedback.get(props.bookNode.id)
       : undefined;
-    setComment(comment);
+    setFeedback(feedback);
     // TODO: consider re-loading the code file if a result is present and not change has been made so far
   }, [props.bookNode, props.progressStorage, props.isEditing]);
 
@@ -834,7 +836,8 @@ const Challenge = (props: ChallengeProps) => {
                         initialMd={guideMd || ""}
                         turtleExampleImage={turtleExampleRendered}
                         isEditing={isEditingGuide}
-                        comment={comment}
+                        feedback={feedback}
+                        marksMax={props.bookNode.marksMax}
                         isLoading={isLoadingGuide}
                       />
                     )}

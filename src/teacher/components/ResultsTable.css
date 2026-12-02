@@ -1,3 +1,13 @@
+/* colour of an unattempted challenge (also the fade-out of the AI-help gradients);
+   data-theme is set on <html> by VsThemeContextProvider */
+:root {
+  --res-empty: gainsboro;
+}
+
+:root[data-theme="vs-dark"] {
+  --res-empty: #444;
+}
+
 .res-container {
   width: 100%;
 }
@@ -14,7 +24,7 @@
 }
 
 .res-0 {
-  background-color: gainsboro;
+  background-color: var(--res-empty);
 }
 
 .res--1 {
@@ -22,7 +32,7 @@
 }
 
 .res--1-ai-help {
-  background: linear-gradient(to bottom, #aa0000, gainsboro);
+  background: linear-gradient(to bottom, #aa0000, var(--res-empty));
 }
 
 .res-1 {
@@ -30,7 +40,7 @@
 }
 
 .res-1-ai-help {
-  background: linear-gradient(to bottom, #00bb00, gainsboro);
+  background: linear-gradient(to bottom, #00bb00, var(--res-empty));
 }
 
 .res-2 {
@@ -38,32 +48,46 @@
 }
 
 .res-2-ai-help {
-  background: linear-gradient(to bottom, #00ee00, gainsboro);
+  background: linear-gradient(to bottom, #00ee00, var(--res-empty));
 }
 
 .res--1-p {
   background-color: #550000;
+}
+
+/* "-p": not attempted today, dimmed while "highlight attempted today" is on.
+   The AI-help variants must be dimmed the same way, or they look highlighted. */
+.res--1-p,
+.res--1-p-ai-help {
   opacity: 0.3;
 }
 
 .res--1-p-ai-help {
-  background: linear-gradient(to bottom, #550000, gainsboro);
+  background: linear-gradient(to bottom, #550000, var(--res-empty));
 }
 
 .res-1-p {
   background-color: #005500;
+}
+
+.res-1-p,
+.res-1-p-ai-help {
   opacity: 0.2;
 }
 
 .res-1-p-ai-help {
-  background: linear-gradient(to bottom, #005500, gainsboro);
+  background: linear-gradient(to bottom, #005500, var(--res-empty));
 }
 
 .res-2-p {
   background-color: #009900;
+}
+
+.res-2-p,
+.res-2-p-ai-help {
   opacity: 0.2;
 }
 
 .res-2-p-ai-help {
-  background: linear-gradient(to bottom, #009900, gainsboro);
+  background: linear-gradient(to bottom, #009900, var(--res-empty));
 }
