@@ -407,8 +407,10 @@ class SimpleTurtle {
     const centreY =
       this.state.y - radius * Math.sin((radHeading * Math.PI) / 180);
 
-    const circDist = 2 * Math.PI * radius;
-    const steps = Math.floor(circDist / TURTLE_UNIT_MOVE_STEP);
+    // animate along the arc actually drawn (not the full circle), so the turtle keeps the same pace
+    // for any extent; at least one step, so tiny arcs still move the turtle
+    const arcDist = Math.abs(2 * Math.PI * radius * (extent / 360));
+    const steps = Math.max(1, Math.ceil(arcDist / TURTLE_UNIT_MOVE_STEP));
     const arrLocs = new Array(steps);
 
     for (let i = 0; i < steps; i++) {
