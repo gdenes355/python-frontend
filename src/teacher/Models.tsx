@@ -24,6 +24,8 @@ export type ChallengeResultComplexModel = {
   "marked-by"?: string;
   /** when it was last marked (server v1.0+) */
   "marked-date"?: string;
+  /** maximum marks for the challenge, from the book (not stored in the results) */
+  marksMax?: number;
   ai_help?: boolean;
 };
 

@@ -63,6 +63,9 @@
         "isSessionFilesAllowed": {
           "$ref": "#/$defs/isSessionFilesAllowed"
         },
+        "marksMax": {
+          "$ref": "#/$defs/marksMax"
+        },
         "tests": {
           "$ref": "#/$defs/tests"
         },
@@ -126,6 +129,11 @@
       "description": "are session files allowed for this challenge?",
       "type": "boolean",
       "default": false
+    },
+    "marksMax": {
+      "description": "optional maximum marks for this challenge. Shown as \"/ marksMax\" when teachers mark it and when students see their marks",
+      "type": "integer",
+      "minimum": 0
     },
     "isLong": {
       "description": "is this a challenge with over 4000 characters of code? Avoid having many of these set in a single book",

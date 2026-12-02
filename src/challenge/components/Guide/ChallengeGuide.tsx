@@ -24,6 +24,8 @@ type ChallengeGuideProps = {
   challengeId?: string;
   turtleExampleImage?: string;
   feedback?: ChallengeFeedback;
+  /** the challenge's maximum marks, if the book sets one */
+  marksMax?: number;
 
   isEditing?: boolean;
   isLoading?: boolean;
@@ -116,7 +118,7 @@ const ChallengeGuide = React.forwardRef<ChallengeGuideRef, ChallengeGuideProps>(
                 <Chip
                   size="small"
                   color="primary"
-                  label={formatMarks(props.feedback.marks)}
+                  label={formatMarks(props.feedback.marks, props.marksMax)}
                 />
               </Stack>
             ) : (

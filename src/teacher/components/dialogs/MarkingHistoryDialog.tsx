@@ -36,6 +36,8 @@ type MarkingHistoryDialogProps = {
   studentName: string;
   challenge: string;
   challengeTitle?: string;
+  /** the challenge's current maximum marks, from the book */
+  marksMax?: number;
   onClose: () => void;
 };
 
@@ -86,7 +88,7 @@ const MarkingHistoryDialog = (props: MarkingHistoryDialogProps) => {
                     <Chip
                       size="small"
                       color="primary"
-                      label={formatMarks(v.marks)}
+                      label={formatMarks(v.marks, props.marksMax)}
                     />
                     <span>{formatMarkedBy(v.marked_by, v.marked_date)}</span>
                     {i === 0 && <Chip size="small" label="Latest" />}

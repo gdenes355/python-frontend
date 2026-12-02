@@ -7,9 +7,11 @@ const markingDateOpts: Intl.DateTimeFormatOptions = {
   minute: "2-digit",
 };
 
-/** "1 mark" / "3 marks" */
-export const formatMarks = (marks: number) =>
-  `${marks} ${marks === 1 ? "mark" : "marks"}`;
+/** "1 mark" / "3 marks", or "2 / 5 marks" when the challenge has a maximum */
+export const formatMarks = (marks: number, marksMax?: number) =>
+  marksMax === undefined
+    ? `${marks} ${marks === 1 ? "mark" : "marks"}`
+    : `${marks} / ${marksMax} ${marksMax === 1 ? "mark" : "marks"}`;
 
 /**
  * Parse a date from the server. The API sends ISO 8601, but the WebSocket server serialises with

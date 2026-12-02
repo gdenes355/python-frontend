@@ -70,16 +70,22 @@ const MarkingPanel = (props: MarkingPanelProps) => {
   const [historyOpen, setHistoryOpen] = useState(false);
   const commentRef = useRef<HTMLInputElement | null>(null);
   const [marksInput, setMarksInput] = useState("");
-  const marksValid = /^\d+$/.test(marksInput);
+  // optional maximum from the book; marks above it can't be saved
+  const marksMax = result.marksMax;
+  const marksValid =
+    /^\d+$/.test(marksInput) &&
+    (marksMax === undefined || parseInt(marksInput, 10) <= marksMax);
   const stepMarks = (delta: number) =>
     setMarksInput((current) => {
       const n = /^\d+$/.test(current) ? parseInt(current, 10) : 0;
-      return String(Math.max(0, n + delta));
+      return String(Math.min(marksMax ?? Infinity, Math.max(0, n + delta)));
     });
 
   const startEditing = () => {
-    // default for a first marking: 1 for a correct result, 0 otherwise
-    setMarksInput(String(marks ?? (result.correct === true ? 1 : 0)));
+    // default for a first marking: full marks (or 1) for a correct result, 0 otherwise
+    setMarksInput(
+      String(marks ?? (result.correct === true ? (marksMax ?? 1) : 0))
+    );
     setDraft(undefined);
     setEditing(true);
   };
@@ -269,17 +275,30 @@ const MarkingPanel = (props: MarkingPanelProps) => {
               }}
             />
             <Tooltip title="One mark more (↑)">
-              <IconButton
-                size="small"
-                color="inherit"
-                aria-label="One mark more"
-                onClick={() => stepMarks(1)}
-                sx={{ padding: "2px" }}
-              >
-                <AddIcon sx={{ fontSize: 16 }} />
-              </IconButton>
+              <span>
+                <IconButton
+                  size="small"
+                  color="inherit"
+                  aria-label="One mark more"
+                  disabled={
+                    marksMax !== undefined &&
+                    marksValid &&
+                    parseInt(marksInput, 10) >= marksMax
+                  }
+                  onClick={() => stepMarks(1)}
+                  sx={{ padding: "2px" }}
+                >
+                  <AddIcon sx={{ fontSize: 16 }} />
+                </IconButton>
+              </span>
             </Tooltip>
-            <span>{marksInput === "1" ? "mark" : "marks"}</span>
+            <span>
+              {marksMax !== undefined
+                ? `/ ${marksMax} ${marksMax === 1 ? "mark" : "marks"}`
+                : marksInput === "1"
+                  ? "mark"
+                  : "marks"}
+            </span>
           </Box>
           <Box sx={{ flexGrow: 1 }} />
           <Stack direction="row" sx={{ flexShrink: 0 }}>
@@ -325,7 +344,7 @@ const MarkingPanel = (props: MarkingPanelProps) => {
             <Chip
               size="small"
               variant="outlined"
-              label={formatMarks(marks)}
+              label={formatMarks(marks, marksMax)}
               sx={{
                 bgcolor: "background.paper",
                 color: "text.primary",
@@ -364,6 +383,7 @@ const MarkingPanel = (props: MarkingPanelProps) => {
           studentName={result.name || result.student}
           challenge={result.id}
           challengeTitle={result.title}
+          marksMax={marksMax}
           onClose={() => setHistoryOpen(false)}
         />
       ) : null}

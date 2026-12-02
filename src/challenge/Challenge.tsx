@@ -837,6 +837,7 @@ const Challenge = (props: ChallengeProps) => {
                         turtleExampleImage={turtleExampleRendered}
                         isEditing={isEditingGuide}
                         feedback={feedback}
+                        marksMax={props.bookNode.marksMax}
                         isLoading={isLoadingGuide}
                       />
                     )}
