@@ -242,8 +242,9 @@ const MarkingPanel = (props: MarkingPanelProps) => {
                 }
               }}
               onKeyUp={(e) => {
+                // same shortcuts as the comment field: Ctrl+Enter saves, Esc discards
                 if (e.key === "Escape") setEditing(false);
-                else if (e.key === "Enter") save();
+                else if (e.key === "Enter" && e.ctrlKey) save();
               }}
               inputProps={{
                 inputMode: "numeric",
