@@ -482,10 +482,19 @@ class Turtle:
     def end_fill(self):self.send({_A:"end_fill"})
     def fillcolor(self, color, color2=-1, color3=-1): self.__send_col(color, color2, color3, "fillcolor")
 _t0 = Turtle()
-for m in [m for m in dir(_t0) if not m.startswith("_")]:  # reflection magic to expose default turtle
-  args = str(inspect.signature(eval(f"Turtle.{m}")))
-  args = args.replace("self, ", "").replace("self", "")
-  exec(f"def {m}{args}: _t0.{m}{args}")
+def _expose(name):  # expose a method of the default turtle as a module-level function
+  sig = inspect.signature(getattr(Turtle, name))
+  params = list(sig.parameters.values())[1:]  # drop self
+  call = []
+  for p in params:
+    if p.kind == p.VAR_POSITIONAL: call.append("*" + p.name)
+    elif p.kind == p.VAR_KEYWORD: call.append("**" + p.name)
+    elif p.kind == p.KEYWORD_ONLY: call.append(p.name + "=" + p.name)
+    else: call.append(p.name)
+  # forward what the caller passed, not the signature's defaults (e.g. circle(r, 180) used to draw a full circle)
+  exec(f"def {name}{sig.replace(parameters=params)}: return _t0.{name}({', '.join(call)})", globals())
+for m in [m for m in dir(_t0) if not m.startswith("_")]:
+  _expose(m)
 ''')
 
 
