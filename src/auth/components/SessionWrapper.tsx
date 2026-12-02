@@ -7,6 +7,9 @@ import {
   useState,
 } from "react";
 import SessionContext from "../contexts/SessionContext";
+import ServerVersionContext, {
+  DEFAULT_SERVER_VERSION,
+} from "../contexts/ServerVersionContext";
 import type { WsResponse } from "../contexts/SessionContext";
 import Login from "../login/Login";
 import type { LoginInfo } from "../models/LoginInfo";
@@ -19,21 +22,50 @@ var wsCounter = 0;
 // eslint-disable-next-line no-var
 var wsMap = new Map<number, (value: any | PromiseLike<any>) => void>();
 
-const getRoles = (token: string) => {
-  if (!token) return [];
-  const base64Url = token.split(".")[1];
-  const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-  const jsonPayload = decodeURIComponent(
-    window
-      .atob(base64)
-      .split("")
-      .map(function (c) {
-        return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
-      })
-      .join("")
-  );
-  const blob = JSON.parse(jsonPayload);
-  return blob.roles || [];
+type TokenClaims = {
+  roles: string[];
+  serverVersion: number;
+};
+
+const EMPTY_CLAIMS: TokenClaims = {
+  roles: [],
+  serverVersion: DEFAULT_SERVER_VERSION,
+};
+
+// single-entry cache: the token rarely changes, so avoid re-decoding it (e.g. across remounts)
+let cachedClaimsToken = "";
+let cachedClaims: TokenClaims = EMPTY_CLAIMS;
+
+const getTokenClaims = (token: string): TokenClaims => {
+  if (!token) return EMPTY_CLAIMS;
+  if (token === cachedClaimsToken) return cachedClaims;
+  let claims = EMPTY_CLAIMS;
+  try {
+    const base64Url = token.split(".")[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    const jsonPayload = decodeURIComponent(
+      window
+        .atob(base64)
+        .split("")
+        .map(function (c) {
+          return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+        })
+        .join("")
+    );
+    const blob = JSON.parse(jsonPayload);
+    const serverVersion = Number(blob.server_version);
+    claims = {
+      roles: Array.isArray(blob.roles) ? blob.roles : [],
+      serverVersion: Number.isFinite(serverVersion)
+        ? serverVersion
+        : DEFAULT_SERVER_VERSION,
+    };
+  } catch (e) {
+    console.log("failed to decode token", e);
+  }
+  cachedClaimsToken = token;
+  cachedClaims = claims;
+  return claims;
 };
 
 const SessionWrapper = ({ serverUrl }: { serverUrl: string }) => {
@@ -121,21 +153,23 @@ const SessionWrapper = ({ serverUrl }: { serverUrl: string }) => {
     return token !== "";
   }, [token]);
 
-  const isTeacher = useMemo(() => {
-    return getRoles(token).includes("teacher");
-  }, [token]);
+  const { roles, serverVersion } = useMemo(
+    () => getTokenClaims(token),
+    [token]
+  );
 
-  const canUploadBook = useMemo(() => {
-    return getRoles(token).includes("book-uploader");
-  }, [token]);
+  const isTeacher = useMemo(() => roles.includes("teacher"), [roles]);
+
+  const canUploadBook = useMemo(
+    () => roles.includes("book-uploader"),
+    [roles]
+  );
 
   const isEditingRemote = useMemo(() => {
     return localStorage.getItem("@editor-original-book") !== null;
   }, [bookPath]);
 
-  const canUseAi = useMemo(() => {
-    return getRoles(token).includes("ai-enabled");
-  }, [token]);
+  const canUseAi = useMemo(() => roles.includes("ai-enabled"), [roles]);
 
   const setAuthToken = (newToken: string) => {
     localStorage.setItem("jwt-token", newToken);
@@ -274,9 +308,16 @@ const SessionWrapper = ({ serverUrl }: { serverUrl: string }) => {
         unregisterAdditionalWsHandler,
         serverUrl,
         canUseAi,
+        serverVersion,
       }}
     >
-      {requiresAuth && token === "" ? <Login info={loginInfo} /> : <Outlet />}
+      <ServerVersionContext.Provider value={serverVersion}>
+        {requiresAuth && token === "" ? (
+          <Login info={loginInfo} />
+        ) : (
+          <Outlet />
+        )}
+      </ServerVersionContext.Provider>
     </SessionContext.Provider>
   );
 };

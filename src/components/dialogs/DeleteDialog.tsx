@@ -8,6 +8,8 @@ import DialogTitle from "@mui/material/DialogTitle";
 type DeleteDialogProps = {
   title?: string;
   message?: string;
+  /** Label of the confirm button (defaults to "Delete") */
+  confirmLabel?: string;
   open: boolean;
   onDelete: () => void;
   onClose: () => void;
@@ -33,7 +35,7 @@ const DeleteDialog = (props: DeleteDialogProps) => {
           }}
           autoFocus
         >
-          Delete
+          {props.confirmLabel || "Delete"}
         </Button>
       </DialogActions>
     </Dialog>

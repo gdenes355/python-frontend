@@ -1,6 +1,6 @@
 {
   "name": "python-sponge",
-  "version": "0.8.5",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "description": "Client-side framework for learning Python and authoring Python challenges",

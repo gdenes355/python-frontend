@@ -7,7 +7,8 @@ import { SimpleTreeView } from "@mui/x-tree-view";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
 import FolderIcon from "@mui/icons-material/Folder";
 import BookHistoryDialog from "./dialogs/BookHistoryDialog";
-import { Button } from "@mui/material";
+import { Box, Fab, Tooltip } from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
 import NewBookDialog from "./dialogs/NewBookDialog";
 
 import BookDeletePopupMenu, {
@@ -90,7 +91,26 @@ const BookTree = () => {
         <p>No books available</p>
       )}
       {canEditServerBooksFolder && (
-        <Button onClick={() => setNewBookOpen(true)}>Add new book</Button>
+        <Box
+          sx={{
+            top: "auto",
+            left: "auto",
+            position: "absolute",
+            // no data-grid footer on this page (unlike Classes/Teachers), so sit in the corner
+            right: "16px",
+            bottom: "16px",
+          }}
+        >
+          <Tooltip title="Add new book">
+            <Fab
+              size="small"
+              color="primary"
+              onClick={() => setNewBookOpen(true)}
+            >
+              <AddIcon />
+            </Fab>
+          </Tooltip>
+        </Box>
       )}
       <BookHistoryDialog
         bookPath={bookPathForVersionManagement}

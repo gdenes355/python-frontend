@@ -32,13 +32,13 @@ const TeacherContainer = (props: TeacherContainerProps) => {
               value={activeTab === "teacher" ? "index" : activeTab}
               onChange={(_, newValue) => {
                 if (newValue === "index") navigate("/teacher");
-                else if (newValue === "local") navigate("/upload");
                 else navigate(`/teacher/${newValue}`);
               }}
             >
               <Tab label="Results" value="index" />
               <Tab label="Classes" value="classes" />
-              <Tab label="Local preview" value="local" />
+              <Tab label="Books" value="books" />
+              <Tab label="Teachers" value="teachers" />
               <Tab label="Server tools" value="tools" />
             </Tabs>
           }

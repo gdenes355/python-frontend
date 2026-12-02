@@ -84,7 +84,13 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const isStandalone = env.VITE_STANDALONE_BUILD === "true";
   const shouldIncludeWheels = env.VITE_INCLUDE_WHEELS === "true";
+  const appVersion: string = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, "package.json"), "utf-8")
+  ).version;
   return {
+    define: {
+      __APP_VERSION__: JSON.stringify(appVersion),
+    },
     server: {
       port: 3000,
       proxy: {

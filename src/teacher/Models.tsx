@@ -18,7 +18,24 @@ export type ChallengeResultComplexModel = {
   title?: string;
   name?: string;
   comment?: string;
+  /** marks awarded (server v1.0+) */
+  marks?: number;
+  /** teacher who last marked it (server v1.0+) */
+  "marked-by"?: string;
+  /** when it was last marked (server v1.0+) */
+  "marked-date"?: string;
   ai_help?: boolean;
+};
+
+/** One entry of a marking audit log (GET .../markings, server v1.0+) */
+export type MarkingVersionModel = {
+  marks: number;
+  comment: string;
+  /** null if the student had not submitted anything when marked */
+  code: string | null;
+  code_date: string | null;
+  marked_date: string;
+  marked_by: string;
 };
 
 export type ChallengeResultModel = boolean | ChallengeResultComplexModel;

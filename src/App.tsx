@@ -23,10 +23,13 @@ import packageJson from "../package.json";
 import { BookUploadType } from "./book/components/BookUpload";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AiProvider } from "./ai/AiContext";
+// not lazy: it is a thin shell that lazy-loads its table, so the tab switches without a page-level fallback
+import Teachers from "./teacher/Teachers";
 
 const AdminWrapper = lazy(() => import("./auth/AdminWrapper"));
 const AllClasses = lazy(() => import("./teacher/AllClasses"));
 const Tools = lazy(() => import("./teacher/Tools"));
+const Books = lazy(() => import("./teacher/Books"));
 const ThisYear = lazy(() => import("./teacher/ThisYear"));
 const BookEditorFrame = lazy(() => import("./vscode-frame/BookEditorFrame"));
 
@@ -134,6 +137,8 @@ function App() {
                     }
                   >
                     <Route path="classes" element={<AllClasses />} />
+                    <Route path="books" element={<Books />} />
+                    <Route path="teachers" element={<Teachers />} />
                     <Route path="tools" element={<Tools />} />
                     <Route index path="*" element={<ThisYear />} />
                   </Route>
