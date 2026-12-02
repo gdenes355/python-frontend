@@ -257,6 +257,9 @@ const TeachersTable = () => {
         }}
         pageSizeOptions={[5, 15, 50, 100]}
         loading={isLoading}
+        slotProps={{
+          loadingOverlay: { variant: "skeleton", noRowsVariant: "skeleton" },
+        }}
         disableRowSelectionOnClick
       />
       <AddTeacherDialog
