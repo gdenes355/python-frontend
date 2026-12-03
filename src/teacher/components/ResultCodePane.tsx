@@ -27,6 +27,15 @@ import SessionContext from "../../auth/contexts/SessionContext";
 import NotificationsContext from "../../components/NotificationsContext";
 import useServerVersionAtLeast from "../../auth/useServerVersionAtLeast";
 import MarkingPanel from "./MarkingPanel";
+import BookNodeModel from "../../models/BookNodeModel";
+import IBookFetcher from "../../book/utils/IBookFetcher";
+import useChallengeFile, {
+  ChallengeFileKind,
+  challengeFilePath,
+} from "../hooks/useChallengeFile";
+import NotesIcon from "@mui/icons-material/Notes";
+import { RunTestsButton } from "./ResultTests";
+import LightbulbOutlinedIcon from "@mui/icons-material/LightbulbOutlined";
 
 // register languages which are needed for syntax highlighting
 import py from "react-syntax-highlighter/dist/esm/languages/prism/python";
@@ -36,11 +45,25 @@ SyntaxHighlighter.registerLanguage("python", py);
 type ResultCodePaneProps = {
   results: ChallengeResultComplexModel[];
   book?: string;
+  /** challenge id -> book node, for the starter code / solution of each result */
+  challenges?: Map<string, BookNodeModel>;
+  /** fetcher of the active book, used to load starter code / solutions on demand */
+  bookFetcher?: IBookFetcher;
 };
 
 type ResultCardProps = {
   result: ChallengeResultComplexModel;
   book?: string;
+  challenge?: BookNodeModel;
+  bookFetcher?: IBookFetcher;
+};
+
+// what the card's code area shows: the student's submission, or a reference from the book
+type CodeView = "student" | ChallengeFileKind;
+
+const REFERENCE_LABEL: Record<ChallengeFileKind, string> = {
+  starter: "Starter code",
+  solution: "Solution",
 };
 
 const dateOpts: Intl.DateTimeFormatOptions = {
@@ -187,7 +210,39 @@ const ResultCard = (props: ResultCardProps) => {
     result.correct === true ? 1 : -1
   );
 
+  // starter code / solution from the book, fetched on first view (marking still uses the student's code)
+  const [view, setView] = useState<CodeView>("student");
+  const reference = useChallengeFile(
+    props.bookFetcher,
+    props.challenge,
+    view === "student" ? "starter" : view,
+    view !== "student"
+  );
+  const hasStarter = !!challengeFilePath(props.challenge, "starter");
+  const hasSolution = !!challengeFilePath(props.challenge, "solution");
+  // run-tests controls (render nothing for challenges without tests); placed below the code:
+  // on the add-comment line when there is no comment, otherwise on their own line above it
+  const runTests = (
+    <RunTestsButton
+      challenge={props.challenge}
+      code={view === "student" ? code : reference.data}
+      bookFetcher={props.bookFetcher}
+    />
+  );
+  const shownCode =
+    view === "student"
+      ? code
+      : reference.isLoading
+      ? "# loading..."
+      : reference.error
+      ? `# ${reference.error.message}`
+      : reference.data ?? "";
+
   const backgroundColor = useMemo(() => {
+    if (view !== "student") {
+      // neutral, so a reference can't be mistaken for the student's work
+      return themeContext.theme === "vs-dark" ? "#333333" : "#e8e8e8";
+    }
     switch (outcome) {
       case 1:
         return themeContext.theme === "vs-dark" ? "#004b00" : "#99ff99";
@@ -199,7 +254,7 @@ const ResultCard = (props: ResultCardProps) => {
       default:
         return "none";
     }
-  }, [outcome, themeContext]);
+  }, [outcome, themeContext, view]);
 
   return (
     <Box sx={{ backgroundColor, paddingLeft: 1, paddingRight: 1 }}>
@@ -208,13 +263,40 @@ const ResultCard = (props: ResultCardProps) => {
           result.title
         }`}</Grid2>
         <Grid2 sx={{ flexGrow: 1, justifyContent: "center", display: "flex" }}>
-          {date?.toLocaleString("en-gb", dateOpts)}
+          {view === "student"
+            ? date?.toLocaleString("en-gb", dateOpts)
+            : REFERENCE_LABEL[view]}
         </Grid2>
         <Grid2 sx={{ flexGrow: 1, justifyContent: "right", display: "flex" }}>
+          {hasStarter ? (
+            <Tooltip title="Show the starter code">
+              <IconButton
+                size="small"
+                onClick={() => setView("starter")}
+                color={view === "starter" ? "primary" : "default"}
+                sx={{ opacity: view === "starter" ? 1 : 0.6 }}
+              >
+                <NotesIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          ) : undefined}
+          {hasSolution ? (
+            <Tooltip title="Show the solution">
+              <IconButton
+                size="small"
+                onClick={() => setView("solution")}
+                color={view === "solution" ? "primary" : "default"}
+                sx={{ opacity: view === "solution" ? 1 : 0.6 }}
+              >
+                <LightbulbOutlinedIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          ) : undefined}
           {result["correct-code"] ? (
             <Tooltip title="Show last correct submission">
               <IconButton
                 onClick={() => {
+                  setView("student");
                   setCode(result["correct-code"] || "");
                   if (result["correct-date"])
                     setDate(new Date(result["correct-date"]));
@@ -229,6 +311,7 @@ const ResultCard = (props: ResultCardProps) => {
             <Tooltip title="Show last incorrect submission">
               <IconButton
                 onClick={() => {
+                  setView("student");
                   setCode(result["wrong-code"] || "");
                   if (result["wrong-date"])
                     setDate(new Date(result["wrong-date"]));
@@ -241,9 +324,9 @@ const ResultCard = (props: ResultCardProps) => {
           ) : undefined}
         </Grid2>
       </Grid2>
-      {code ? (
+      {shownCode ? (
         <SyntaxHighlighter
-          children={code}
+          children={shownCode}
           language="py"
           customStyle={{ fontSize: "1.0em" }}
           style={themeContext.theme === "vs-dark" ? vscDarkPlus : vs}
@@ -255,24 +338,30 @@ const ResultCard = (props: ResultCardProps) => {
           book={props.book}
           shownCode={code}
           shownDate={date}
+          leading={runTests}
         />
       ) : commentVisible ? (
-        <CommentBox
-          savedComment={comment || ""}
-          onSaveComment={onSaveComment}
-          onCancel={() => setCommentVisible(!!comment)}
-        />
+        <>
+          <Box sx={{ display: "flex" }}>{runTests}</Box>
+          <CommentBox
+            savedComment={comment || ""}
+            onSaveComment={onSaveComment}
+            onCancel={() => setCommentVisible(!!comment)}
+          />
+        </>
       ) : !comment ? (
-        <Tooltip title="Add comment">
-          <IconButton
-            onClick={() => setCommentVisible(true)}
-            sx={{ float: "right" }}
-            size="small"
-          >
-            <AddCommentIcon />
-          </IconButton>
-        </Tooltip>
-      ) : undefined}
+        <Stack direction="row" sx={{ alignItems: "center" }}>
+          {runTests}
+          <Box sx={{ flexGrow: 1 }} />
+          <Tooltip title="Add comment">
+            <IconButton onClick={() => setCommentVisible(true)} size="small">
+              <AddCommentIcon />
+            </IconButton>
+          </Tooltip>
+        </Stack>
+      ) : (
+        <Box sx={{ display: "flex" }}>{runTests}</Box>
+      )}
     </Box>
   );
 };
@@ -289,6 +378,8 @@ const ResultCodePane = (props: ResultCodePaneProps) => {
             key={`${res.student}-${res.id}`}
             result={res}
             book={props.book}
+            challenge={res.id ? props.challenges?.get(res.id) : undefined}
+            bookFetcher={props.bookFetcher}
           />
         ))}
     </Stack>

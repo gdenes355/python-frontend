@@ -316,3 +316,5 @@ const TestResultsIndicator = (props: TestResultsIndicatorProps) => {
 };
 
 export default TestResultsIndicator;
+// the failing-tests table students see; also used by the teacher results view
+export { ResultsTooltip };
