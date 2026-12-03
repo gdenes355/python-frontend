@@ -39,6 +39,8 @@ type MarkingPanelProps = {
   /** the submission currently shown in the card: this is what gets marked */
   shownCode: string;
   shownDate?: Date;
+  /** controls shown left-aligned below the code: on the add-comment line when unmarked, otherwise above */
+  leading?: React.ReactNode;
 };
 
 const latestSubmissionTime = (result: ChallengeResultComplexModel) =>
@@ -320,11 +322,15 @@ const MarkingPanel = (props: MarkingPanelProps) => {
     );
   } else if (!isMarked) {
     content = (
-      <Tooltip title="Mark and comment">
-        <IconButton onClick={startEditing} sx={{ float: "right" }} size="small">
-          <AddCommentIcon />
-        </IconButton>
-      </Tooltip>
+      <Stack direction="row" sx={{ alignItems: "center" }}>
+        {props.leading}
+        <Box sx={{ flexGrow: 1 }} />
+        <Tooltip title="Mark and comment">
+          <IconButton onClick={startEditing} size="small">
+            <AddCommentIcon />
+          </IconButton>
+        </Tooltip>
+      </Stack>
     );
   } else {
     const markedByText = formatMarkedBy(markedBy, markedDate);
@@ -375,6 +381,9 @@ const MarkingPanel = (props: MarkingPanelProps) => {
 
   return (
     <>
+      {(editing || isMarked) && props.leading ? (
+        <Box sx={{ display: "flex" }}>{props.leading}</Box>
+      ) : null}
       {content}
       {result.student && result.id && markedDate ? (
         <MarkingHistoryDialog

@@ -31,13 +31,14 @@ import ExcelDownloadIcon from "../icons/ExcelDownloadIcon";
 import SessionContext from "../auth/contexts/SessionContext";
 import BookFetcher from "../book/utils/BookFetcher";
 import InputDialog from "../components/dialogs/InputDialog";
-import BookNodeModel from "../models/BookNodeModel";
+import BookNodeModel, { extractIds } from "../models/BookNodeModel";
 import {
   ClassModel,
   ResultsModel,
   ChallengeResultComplexModel,
 } from "./Models";
 import ResultCodePane from "./components/ResultCodePane";
+import { ResultsTestRunnerProvider } from "./components/ResultTests";
 import ResultsTable, { ResultsTableRef } from "./components/ResultsTable";
 import AddGroupDialog from "./components/dialogs/AddGroupDialog";
 import { zipResults } from "./utils";
@@ -86,6 +87,18 @@ const ThisYear = () => {
   const activeBookTitleRef = useRef<string | undefined>(undefined); // not for rendering, just for persistence across group changes
 
   const [book, setBook] = useState<BookNodeModel | undefined>(undefined);
+  // challenge id -> node, so result cards can show the starter code / solution
+  const challengeNodes = useMemo(
+    () => (book ? extractIds(book) : undefined),
+    [book]
+  );
+  // only start Python (for the cards' run-tests buttons) if the book has any tests
+  const hasTests = useMemo(
+    () =>
+      !!challengeNodes &&
+      [...challengeNodes.values()].some((n) => (n.tests?.length || 0) > 0),
+    [challengeNodes]
+  );
   const [error, setError] = useState<string | undefined>(undefined);
   const [bookFetcher, setBookFetcher] = useState<BookFetcher | undefined>(
     undefined
@@ -635,10 +648,15 @@ const ThisYear = () => {
         </Container>
 
         <Box sx={{ overflow: "auto", height: "100%" }}>
-          <ResultCodePane
-            results={[...stagedResults.values()]}
-            book={activeBookTitleRef.current || ""}
-          />
+          {/* starts Python only for books with tests, so the run-tests buttons work */}
+          <ResultsTestRunnerProvider enabled={hasTests}>
+            <ResultCodePane
+              results={[...stagedResults.values()]}
+              book={activeBookTitleRef.current || ""}
+              challenges={challengeNodes}
+              bookFetcher={bookFetcher}
+            />
+          </ResultsTestRunnerProvider>
         </Box>
       </Allotment>
     </TeacherContainer>
